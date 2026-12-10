@@ -119,6 +119,14 @@ docker build -t mm-events-diagrams deploy/diagrams
 docker run --rm -v "$PWD/deploy/diagrams:/work" mm-events-diagrams
 ```
 
+The AWS diagram is hand-laid-out HTML instead: `deploy/diagrams/html/aws.html` places each
+icon with CSS and draws the arrows as SVG. It reuses the frontend's Playwright install
+to render `aws.png`, so run `npm ci` in `main_frontend/concert1` first:
+
+```bash
+node deploy/diagrams/render-html.mjs
+```
+
 ## Older infrastructure in this repository
 
 `aws/`, `infra/terraform/` and `k8s/` are the infrastructure used during the ITDS323 course

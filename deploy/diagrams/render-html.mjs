@@ -12,6 +12,7 @@ const { chromium } = require('@playwright/test');
 
 // [source html, output png]
 const PAGES = [
+  ['html/overview.html', 'overview.png'],
   ['html/aws.html', 'aws.png'],
   ['html/gcp.html', 'gcp.png'],
   ['html/azure.html', 'azure.png'],

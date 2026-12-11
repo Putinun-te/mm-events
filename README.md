@@ -36,10 +36,10 @@ containers, layered automated tests, CI/CD, Kubernetes and infrastructure as cod
 
 ![MM Events architecture: Docker Compose locally, Helm chart on EKS, GKE or AKS](deploy/diagrams/overview.png)
 
-The image is rendered from [`deploy/diagrams/overview.py`](deploy/diagrams/overview.py); see
-[Regenerating the diagrams](deploy/README.md#regenerating-the-diagrams). AWS icons stand in for
-the cloud services, and the labels name the GKE and AKS equivalents. Detailed per-cloud
-diagrams are in [`deploy/README.md`](deploy/README.md).
+The image is rendered from [`deploy/diagrams/html/overview.html`](deploy/diagrams/html/overview.html); see
+[Regenerating the diagrams](deploy/README.md#regenerating-the-diagrams). The cluster, secret
+store and managed MySQL show the AWS, Google Cloud and Azure icons side by side. Detailed
+per-cloud diagrams are in [`deploy/README.md`](deploy/README.md).
 
 <details>
 <summary>Same diagram as Mermaid (text source)</summary>

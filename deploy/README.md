@@ -108,26 +108,15 @@ request that touches `deploy/`.
 
 ## Regenerating the diagrams
 
-The AWS, Google Cloud and Azure diagrams are hand-laid-out HTML in `deploy/diagrams/html/`
-(`aws.html`, `gcp.html`, `azure.html`). CSS places each icon, `diagram.js` draws the
-arrows as SVG, and the icons in `html/icons/` are the official ones shipped with the Python
-[diagrams](https://diagrams.mingrammer.com/) library. `render-html.mjs` renders each page to
-its PNG at 2x with the frontend's Playwright install, so run `npm ci` in
-`main_frontend/concert1` first:
+All four diagrams (`overview.png` for the top-level README, plus `aws.png`, `gcp.png` and
+`azure.png`) are hand-laid-out HTML in `deploy/diagrams/html/`. CSS places each icon,
+`diagram.js` draws the arrows as SVG, and the icons in `html/icons/` are the official ones
+shipped with the Python [diagrams](https://diagrams.mingrammer.com/) library.
+`render-html.mjs` renders each page to its PNG at 2x with the frontend's Playwright install,
+so run `npm ci` in `main_frontend/concert1` first:
 
 ```bash
 node deploy/diagrams/render-html.mjs
-```
-
-The overview diagram in the top-level README still comes from `overview.py`, which renders
-inside Docker:
-
-```bash
-docker build -t mm-events-diagrams deploy/diagrams
-```
-
-```bash
-docker run --rm -v "$PWD/deploy/diagrams:/work" mm-events-diagrams
 ```
 
 ## Older infrastructure in this repository

@@ -1,0 +1,24 @@
+/* Shared look for the HTML architecture diagrams (aws.html, gcp.html, azure.html). */
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; font-family: "Helvetica Neue", Arial, sans-serif; color: #2b2f33; }
+#canvas { position: relative; width: 1620px; height: 900px; background: #fff; }
+
+.group { position: absolute; border: 1.4px dashed #9aa3ab; border-radius: 2px; }
+.group.solid { border-style: dashed; border-color: #b3b9bf; }
+.head { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px;
+        font-size: 15px; color: #3a3f44; padding: 0 10px 0 0; height: 30px; }
+.head img, .head .badge { width: 30px; height: 30px; object-fit: contain; }
+.head .txt { padding-left: 2px; }
+.head.pad { left: 10px; top: 8px; height: 26px; }
+.head.pad img { width: 26px; height: 26px; }
+.badge { background: #232f3e; display: flex; align-items: center; justify-content: center; }
+
+.node { position: absolute; width: 200px; margin-left: -100px; text-align: center; z-index: 2; }
+.node .ic { height: 72px; display: flex; align-items: center; justify-content: center; }
+.node img { max-width: 72px; max-height: 72px; }
+.node .ic.pair img { max-width: 56px; max-height: 56px; margin: 0 4px; }
+.node .name { margin-top: 8px; font-size: 15.5px; color: #2b2f33; }
+.node .sub { margin-top: 5px; font-size: 12.5px; color: #8a9096; line-height: 1.35; }
+
+svg#edges { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: visible; }
+svg text { font-size: 14px; fill: #2b2f33; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }

@@ -4,31 +4,7 @@
 <meta charset="utf-8">
 <title>MM Events on AWS</title>
 <!-- Source of deploy/diagrams/aws.png. Edit here, then run: node deploy/diagrams/render-html.mjs -->
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #fff; font-family: "Helvetica Neue", Arial, sans-serif; color: #2b2f33; }
-  #canvas { position: relative; width: 1620px; height: 900px; background: #fff; }
-
-  .group { position: absolute; border: 1.4px dashed #9aa3ab; border-radius: 2px; }
-  .group.solid { border-style: dashed; border-color: #b3b9bf; }
-  .head { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px;
-          font-size: 13px; color: #3a3f44; padding: 0 10px 0 0; height: 28px; }
-  .head img, .head .badge { width: 28px; height: 28px; object-fit: contain; }
-  .head .txt { padding-left: 2px; }
-  .head.pad { left: 10px; top: 8px; height: 22px; }
-  .head.pad img { width: 22px; height: 22px; }
-  .badge { background: #232f3e; display: flex; align-items: center; justify-content: center; }
-
-  .node { position: absolute; width: 150px; margin-left: -75px; text-align: center; z-index: 2; }
-  .node .ic { height: 60px; display: flex; align-items: center; justify-content: center; }
-  .node img { max-width: 60px; max-height: 60px; }
-  .node .ic.pair img { max-width: 46px; max-height: 46px; margin: 0 3px; }
-  .node .name { margin-top: 8px; font-size: 13px; color: #2b2f33; }
-  .node .sub { margin-top: 5px; font-size: 10.5px; color: #8a9096; line-height: 1.35; }
-
-  svg#edges { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: visible; }
-  svg text { font-size: 12px; fill: #2b2f33; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
-</style>
+<link rel="stylesheet" href="diagram.css">
 </head>
 <body>
 <div id="canvas">
@@ -63,7 +39,7 @@
   </div>
 
   <!-- nodes: left/top = icon center -->
-  <div class="node" id="users" style="left:95px; top:400px"><div class="ic"><img src="icons/users-aws.png"></div><div class="name">Users</div><div class="sub">Web browser</div></div>
+  <div class="node" id="users" style="left:95px; top:400px"><div class="ic"><img src="icons/users.png"></div><div class="name">Users</div><div class="sub">Web browser</div></div>
 
   <div class="node" id="alb" style="left:317px; top:400px"><div class="ic"><img src="icons/alb.png"></div><div class="name">Application LB</div><div class="sub">Ingress · created by<br>LB Controller</div></div>
   <div class="node" id="nat" style="left:317px; top:690px"><div class="ic"><img src="icons/nat.png"></div><div class="name">NAT gateway</div><div class="sub">Egress for nodes</div></div>
@@ -85,41 +61,9 @@
   <svg id="edges"></svg>
 </div>
 
+<script src="diagram.js"></script>
 <script>
-const canvas = document.getElementById('canvas');
-const svg = document.getElementById('edges');
-const NS = 'http://www.w3.org/2000/svg';
-const INK = '#4a535c';
-
-// icon box for nodes, element box for groups
-function box(id) {
-  const el = document.getElementById(id);
-  const c = canvas.getBoundingClientRect();
-  let r;
-  if (el.classList.contains('node')) {
-    const rs = [...el.querySelectorAll('.ic img')].map(i => i.getBoundingClientRect());
-    r = { left: Math.min(...rs.map(x => x.left)), right: Math.max(...rs.map(x => x.right)),
-          top: Math.min(...rs.map(x => x.top)), bottom: Math.max(...rs.map(x => x.bottom)) };
-  } else r = el.getBoundingClientRect();
-  const full = el.getBoundingClientRect();
-  return { l: r.left - c.left, r: r.right - c.left, t: r.top - c.top, b: (el.classList.contains('node') ? full.bottom : r.bottom) - c.top,
-           cx: (r.left + r.right) / 2 - c.left, cy: (r.top + r.bottom) / 2 - c.top };
-}
-const GAP = 10;
-function anchor(id, side, off = 0) {
-  const b = box(id);
-  const isNode = document.getElementById(id).classList.contains('node');
-  const g = isNode ? GAP : 0;
-  // for nodes the icon is narrow; push horizontal anchors out a little
-  return { l: [b.l - g, b.cy + off], r: [b.r + g, b.cy + off], t: [b.cx + off, b.t - g], b: [b.cx + off, b.b + (isNode ? 6 : 0)] }[side];
-}
-
-const defs = document.createElementNS(NS, 'defs');
-defs.innerHTML = `<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0.5 L10,5 L0,9.5 z" fill="${INK}"/></marker>`;
-svg.appendChild(defs);
-
-// [from, side, to, side, label, opts]
-//  opts: off (perpendicular shift), midX / midY (elbow position), at: 'first'|'last' segment for label, dash, lx, ly
+// Arrows: see diagram.js for the format.
 const EDGES = [
   ['users', 'r', 'alb', 'l', 'HTTP :80 · request', { off: -9 }],
   ['alb', 'l', 'users', 'r', 'response', { off: 9, below: true }],
@@ -135,52 +79,7 @@ const EDGES = [
   ['iam', 'l', 'lbc', 'r', 'IRSA role'],
   ['g-nodes', 'l', 'nat', 't', 'egress', { fromYAbs: 585, dash: '5 4' }],
 ];
-
-window.addEventListener('load', () => {
-for (const [f, fs, t, ts, label, o = {}] of EDGES) {
-  let a = anchor(f, fs, o.off || 0), b = anchor(t, ts, o.off || 0);
-  if (o.toY === 'from') b = [b[0], a[1]];
-  if (o.fromY === 'to') a = [a[0], b[1]];
-  if (o.fromYAbs) a = [a[0], o.fromYAbs];
-  const horiz = s => s === 'l' || s === 'r';
-  let pts;
-  if (horiz(fs) && horiz(ts)) {
-    if (Math.abs(a[1] - b[1]) < 1) pts = [a, b];
-    else { const mx = o.midX ?? (a[0] + b[0]) / 2; pts = [a, [mx, a[1]], [mx, b[1]], b]; }
-  } else if (!horiz(fs) && !horiz(ts)) {
-    if (Math.abs(a[0] - b[0]) < 1) pts = [a, b];
-    else { const my = o.midY ?? (a[1] + b[1]) / 2; pts = [a, [a[0], my], [b[0], my], b]; }
-  } else if (horiz(fs)) {
-    pts = [a, [b[0], a[1]], b];
-  } else {
-    pts = [a, [a[0], b[1]], b];
-  }
-  const path = document.createElementNS(NS, 'path');
-  path.setAttribute('d', 'M' + pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' L'));
-  path.setAttribute('fill', 'none'); path.setAttribute('stroke', INK); path.setAttribute('stroke-width', '1.6');
-  if (o.dash) path.setAttribute('stroke-dasharray', o.dash);
-  path.setAttribute('marker-end', 'url(#ah)');
-  svg.appendChild(path);
-
-  if (label) {
-    const seg = o.at === 'last' ? [pts[pts.length - 2], pts[pts.length - 1]] : (pts.length === 3 ? [pts[0], pts[1]] : pts.length === 2 ? [pts[0], pts[1]] : [pts[0], pts[1]]);
-    const [p, q] = seg;
-    const txt = document.createElementNS(NS, 'text');
-    if (Math.abs(p[1] - q[1]) < 1) {
-      txt.setAttribute('x', (p[0] + q[0]) / 2);
-      txt.setAttribute('y', p[1] + (o.below ? 20 : -9));
-      txt.setAttribute('text-anchor', 'middle');
-    } else {
-      const x = p[0] + (o.side === 'left' ? -10 : 10);
-      txt.setAttribute('x', x);
-      txt.setAttribute('y', (p[1] + q[1]) / 2 + 4);
-      txt.setAttribute('text-anchor', o.side === 'left' ? 'end' : 'start');
-    }
-    txt.textContent = label;
-    svg.appendChild(txt);
-  }
-}
-});
+drawEdges(EDGES);
 </script>
 </body>
 </html>

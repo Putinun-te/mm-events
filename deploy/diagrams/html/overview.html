@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MM Events architecture</title>
+<!-- Source of deploy/diagrams/overview.png (top-level README). Edit here, then run: node deploy/diagrams/render-html.mjs -->
+<link rel="stylesheet" href="diagram.css">
+<style>
+  #canvas { height: 1000px; }
+  .head .logos { display: flex; gap: 4px; }
+</style>
+</head>
+<body>
+<div id="canvas">
+
+  <!-- groups -->
+  <div class="group" id="g-compose" style="left:300px; top:30px; width:1040px; height:320px">
+    <div class="head pad"><img src="icons/docker.png"><span class="txt">Local · docker compose</span></div>
+  </div>
+  <div class="group" id="g-deploy" style="left:300px; top:390px; width:1040px; height:590px">
+    <div class="head pad"><img src="icons/helm.png"><span class="txt">deploy/ · Helm chart (validated in CI, not applied)</span></div>
+  </div>
+  <div class="group" id="g-k8s" style="left:325px; top:435px; width:990px; height:520px">
+    <div class="head pad"><span class="logos"><img src="icons/eks.png"><img src="icons/gcp-gke.png"><img src="icons/az-aks.png"></span><span class="txt">Kubernetes · EKS, GKE or AKS</span></div>
+  </div>
+  <div class="group" id="g-cloud" style="left:1370px; top:300px; width:230px; height:680px">
+    <div class="head pad"><span class="txt">Cloud services</span></div>
+  </div>
+
+  <!-- nodes -->
+  <div class="node" id="osm" style="left:120px; top:90px"><div class="ic"><img src="icons/internet.png"></div><div class="name">OpenStreetMap tiles</div><div class="sub">Leaflet from unpkg</div></div>
+  <div class="node" id="users" style="left:120px; top:400px"><div class="ic"><img src="icons/users.png"></div><div class="name">Browser</div><div class="sub">Nuxt SPA</div></div>
+
+  <div class="node" id="fe1" style="left:480px; top:70px"><div class="ic"><img src="icons/vue.png"></div><div class="name">frontend</div><div class="sub">Nuxt dev server :3000</div></div>
+  <div class="node" id="be1" style="left:820px; top:200px"><div class="ic"><img src="icons/spring.png"></div><div class="name">backend</div><div class="sub">Spring Boot :8080</div></div>
+  <div class="node" id="db1" style="left:1150px; top:200px"><div class="ic"><img src="icons/mysql.png"></div><div class="name">MySQL 8</div><div class="sub">:3306</div></div>
+
+  <div class="node" id="ing" style="left:420px; top:565px"><div class="ic"><img src="icons/ingress.png"></div><div class="name">Ingress</div><div class="sub">cloud load balancer</div></div>
+  <div class="node" id="fe2" style="left:680px; top:490px"><div class="ic pair"><img src="icons/nginx.png"><img src="icons/vue.png"></div><div class="name">frontend</div><div class="sub">nginx, static Nuxt build</div></div>
+  <div class="node" id="be2" style="left:820px; top:640px"><div class="ic"><img src="icons/spring.png"></div><div class="name">backend</div><div class="sub">Spring Boot Deployment</div></div>
+  <div class="node" id="hpa" style="left:820px; top:820px"><div class="ic"><img src="icons/hpa.png"></div><div class="name">HPA</div><div class="sub">2–4 backend pods</div></div>
+  <div class="node" id="eso" style="left:1110px; top:490px"><div class="ic"><img src="icons/pod.png"></div><div class="name">External Secrets</div><div class="sub">Operator</div></div>
+
+  <div class="node" id="s3" style="left:1485px; top:340px"><div class="ic"><img src="icons/s3.png"></div><div class="name">Amazon S3</div><div class="sub">photo and avatar uploads</div></div>
+  <div class="node" id="secrets" style="left:1485px; top:490px"><div class="ic trio"><img src="icons/sm.png"><img src="icons/gcp-sm.png"><img src="icons/az-kv.png"></div><div class="name">Secret store</div><div class="sub">Secrets Manager / Secret<br>Manager / Key Vault</div></div>
+  <div class="node" id="db2" style="left:1485px; top:640px"><div class="ic trio"><img src="icons/rds.png"><img src="icons/gcp-sql.png"><img src="icons/az-mysql.png"></div><div class="name">Managed MySQL 8</div><div class="sub">RDS / Cloud SQL /<br>Flexible Server</div></div>
+
+  <svg id="edges"></svg>
+</div>
+
+<script src="diagram.js"></script>
+<script>
+// Arrows: see diagram.js for the format.
+const EDGES = [
+  ['users', 'r', 'fe1', 'l', 'load SPA', { midX: 255, at: 'last' }],
+  ['users', 'r', 'be1', 'l', 'REST + Bearer JWT', { midX: 255, at: 'last' }],
+  ['users', 'r', 'ing', 'l', 'same origin', { midX: 255, at: 'last' }],
+  ['users', 't', 'osm', 'b', 'map tiles', { dash: '2 4' }],
+
+  ['be1', 'r', 'db1', 'l', 'JPA, Flyway'],
+  ['be1', 'b', 's3', 'l', 'presigned URLs', { off: -10, dash: '5 4', at: 'last' }],
+
+  ['ing', 'r', 'fe2', 'l', 'everything else', { midX: 525, at: 'last' }],
+  ['ing', 'r', 'be2', 'l', '/api, /actuator/health,\n/swagger-ui, /v3/api-docs', { midX: 525, at: 'last' }],
+  ['be2', 'r', 'db2', 'l', 'JDBC + TLS', { off: 12, below: true }],
+  ['hpa', 't', 'be2', 'b', 'scales'],
+  ['secrets', 'l', 'eso', 'r', 'DB password, JWT secret', { dash: '5 4' }],
+  ['eso', 'b', 'be2', 'r', 'K8s Secret', { off: -12, dash: '5 4' }],
+  ['be2', 't', 's3', 'l', '', { off: 10, dash: '5 4' }],
+];
+drawEdges(EDGES);
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Draws the arrows of an HTML architecture diagram as SVG, anchored to the icons
 // after they load. Each page calls drawEdges(EDGES):
-//   [from id, side, to id, side, label, opts]  side: l | r | t | b
+//   [from id, side, to id, side, label, opts]  side: l | r | t | b; '\n' in label = new line
 //   opts: off (shift sideways, for request/response pairs), midX / midY (elbow),
 //         at: 'last' (label on the last segment), below, side: 'left', dash,
 //         toY: 'from', fromY: 'to', fromYAbs / fromXAbs (pin the start to a point on a group edge)
@@ -69,17 +69,27 @@ for (const [f, fs, t, ts, label, o = {}] of EDGES) {
     const seg = o.at === 'last' ? [pts[pts.length - 2], pts[pts.length - 1]] : (pts.length === 3 ? [pts[0], pts[1]] : pts.length === 2 ? [pts[0], pts[1]] : [pts[0], pts[1]]);
     const [p, q] = seg;
     const txt = document.createElementNS(NS, 'text');
+    const lines = label.split('\n'), LH = 17;
+    let x, y;
     if (Math.abs(p[1] - q[1]) < 1) {
-      txt.setAttribute('x', (p[0] + q[0]) / 2);
-      txt.setAttribute('y', p[1] + (o.below ? 20 : -9));
+      x = (p[0] + q[0]) / 2;
+      y = o.below ? p[1] + 20 : p[1] - 9 - (lines.length - 1) * LH;
       txt.setAttribute('text-anchor', 'middle');
     } else {
-      const x = p[0] + (o.side === 'left' ? -10 : 10);
-      txt.setAttribute('x', x);
-      txt.setAttribute('y', (p[1] + q[1]) / 2 + 4);
+      x = p[0] + (o.side === 'left' ? -10 : 10);
+      y = (p[1] + q[1]) / 2 + 4 - (lines.length - 1) * LH / 2;
       txt.setAttribute('text-anchor', o.side === 'left' ? 'end' : 'start');
     }
-    txt.textContent = label;
+    txt.setAttribute('x', x);
+    txt.setAttribute('y', y);
+    if (lines.length === 1) txt.textContent = label;
+    else lines.forEach((line, i) => {
+      const t = document.createElementNS(NS, 'tspan');
+      t.setAttribute('x', x);
+      if (i) t.setAttribute('dy', LH);
+      t.textContent = line;
+      txt.appendChild(t);
+    });
     svg.appendChild(txt);
   }
 }

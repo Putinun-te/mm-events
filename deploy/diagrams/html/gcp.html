@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MM Events on Google Cloud</title>
+<!-- Source of deploy/diagrams/gcp.png. Edit here, then run: node deploy/diagrams/render-html.mjs -->
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+<div id="canvas">
+
+  <!-- groups -->
+  <div class="group" id="g-project" style="left:185px; top:28px; width:1415px; height:852px">
+    <div class="head"><img src="icons/gcp-logo.png"><span class="txt">Google Cloud project · asia-southeast1 Singapore</span></div>
+  </div>
+  <div class="group" id="g-global" style="left:210px; top:72px; width:190px; height:790px">
+    <div class="head pad"><img src="icons/gcp-lb.png"><span class="txt">Global</span></div>
+  </div>
+  <div class="group" id="g-vpc" style="left:420px; top:72px; width:840px; height:790px">
+    <div class="head pad"><img src="icons/gcp-vpc.png"><span class="txt">VPC · VPC-native subnet, Private Google Access</span></div>
+  </div>
+  <div class="group" id="g-gke" style="left:442px; top:115px; width:778px; height:500px">
+    <div class="head pad"><img src="icons/gcp-gke.png"><span class="txt">GKE Standard · zonal · private nodes</span></div>
+  </div>
+  <div class="group" id="g-nodes" style="left:462px; top:160px; width:738px; height:440px">
+    <div class="head pad"><img src="icons/gcp-gce.png"><span class="txt">Node pool · Compute Engine e2-medium × 2 (scales 1–3)</span></div>
+  </div>
+  <div class="group" id="g-app" style="left:482px; top:205px; width:300px; height:350px">
+    <div class="head pad"><img src="icons/helm.png"><span class="txt">App · Helm chart</span></div>
+  </div>
+  <div class="group" id="g-addons" style="left:800px; top:205px; width:380px; height:350px">
+    <div class="head pad"><img src="icons/k8s.png"><span class="txt">Cluster add-ons</span></div>
+  </div>
+  <div class="group" id="g-regional" style="left:1285px; top:72px; width:295px; height:790px">
+    <div class="head pad"><img src="icons/gcp-logo.png"><span class="txt">Project services</span></div>
+  </div>
+
+  <!-- nodes: left/top = icon center -->
+  <div class="node" id="users" style="left:95px; top:360px"><div class="ic"><img src="icons/users.png"></div><div class="name">Users</div><div class="sub">Web browser</div></div>
+
+  <div class="node" id="lb" style="left:305px; top:360px"><div class="ic"><img src="icons/gcp-lb.png"></div><div class="name">External Application LB</div><div class="sub">GKE Ingress ·<br>reserved static IP</div></div>
+
+  <div class="node" id="fe" style="left:632px; top:260px"><div class="ic pair"><img src="icons/nginx.png"><img src="icons/vue.png"></div><div class="name">frontend</div><div class="sub">nginx + Nuxt build</div></div>
+  <div class="node" id="be" style="left:632px; top:430px"><div class="ic"><img src="icons/spring.png"></div><div class="name">backend</div><div class="sub">Spring Boot · HPA 2–4 pods</div></div>
+
+  <div class="node" id="secret" style="left:880px; top:430px"><div class="ic"><img src="icons/secret.png"></div><div class="name">K8s Secret</div><div class="sub">DB password, JWT</div></div>
+  <div class="node" id="eso" style="left:1100px; top:430px"><div class="ic"><img src="icons/pod.png"></div><div class="name">External Secrets</div><div class="sub">Operator</div></div>
+
+  <div class="node" id="sql" style="left:632px; top:690px"><div class="ic"><img src="icons/gcp-sql.png"></div><div class="name">Cloud SQL MySQL 8</div><div class="sub">Private IP (Private Service<br>Access) · TLS</div></div>
+  <div class="node" id="nat" style="left:960px; top:690px"><div class="ic"><img src="icons/gcp-nat.png"></div><div class="name">Cloud NAT</div><div class="sub">Egress for private nodes</div></div>
+
+  <div class="node" id="logging" style="left:1432px; top:112px"><div class="ic"><img src="icons/gcp-logging.png"></div><div class="name">Cloud Logging</div><div class="sub">System + workload logs</div></div>
+  <div class="node" id="wi" style="left:1432px; top:280px"><div class="ic"><img src="icons/gcp-iam.png"></div><div class="name">Workload Identity</div><div class="sub">Kubernetes SA → Google SA</div></div>
+  <div class="node" id="sm" style="left:1432px; top:430px"><div class="ic"><img src="icons/gcp-sm.png"></div><div class="name">Secret Manager</div><div class="sub">DB password, JWT secret</div></div>
+  <div class="node" id="ar" style="left:1432px; top:560px"><div class="ic"><img src="icons/gcp-ar.png"></div><div class="name">Artifact Registry</div><div class="sub">backend + frontend images</div></div>
+
+  <svg id="edges"></svg>
+</div>
+
+<script src="diagram.js"></script>
+<script>
+// Arrows: see diagram.js for the format.
+const EDGES = [
+  ['users', 'r', 'lb', 'l', 'HTTP :80 · request', { off: -9 }],
+  ['lb', 'l', 'users', 'r', 'response', { off: 9, below: true }],
+  ['lb', 'r', 'fe', 'l', '/  (NEG)', { midX: 505, at: 'last' }],
+  ['lb', 'r', 'be', 'l', '/api/*  (NEG)', { midX: 505, at: 'last' }],
+  ['be', 'b', 'sql', 't', 'JDBC + TLS', { off: -10, side: 'left' }],
+  ['sql', 't', 'be', 'b', 'query result', { off: 10 }],
+  ['eso', 'l', 'secret', 'r', 'writes'],
+  ['secret', 'l', 'be', 'r', 'env vars'],
+  ['sm', 'l', 'eso', 'r', 'sync secrets'],
+  ['wi', 'l', 'eso', 't', 'Workload Identity', { dash: '5 4' }],
+  ['ar', 'l', 'g-nodes', 'r', 'pull images', { toY: 'from' }],
+  ['g-gke', 'r', 'logging', 'l', 'cluster logs', { fromY: 'to' }],
+  ['g-nodes', 'b', 'nat', 't', 'egress', { fromXAbs: 960, dash: '5 4' }],
+];
+drawEdges(EDGES);
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MM Events on Azure</title>
+<!-- Source of deploy/diagrams/azure.png. Edit here, then run: node deploy/diagrams/render-html.mjs -->
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+<div id="canvas">
+
+  <!-- groups -->
+  <div class="group" id="g-rg" style="left:185px; top:28px; width:1415px; height:852px">
+    <div class="head"><img src="icons/az-rg.png"><span class="txt">Azure resource group rg-mm-events · southeastasia (Singapore)</span></div>
+  </div>
+  <div class="group" id="g-vnet" style="left:210px; top:72px; width:1050px; height:790px">
+    <div class="head"><img src="icons/az-vnet.png"><span class="txt">Virtual network</span></div>
+  </div>
+  <div class="group" id="g-agc" style="left:232px; top:115px; width:170px; height:725px">
+    <div class="head pad"><img src="icons/az-subnet.png"><span class="txt">snet-agc</span></div>
+  </div>
+  <div class="group" id="g-aks-subnet" style="left:422px; top:115px; width:818px; height:495px">
+    <div class="head pad"><img src="icons/az-subnet.png"><span class="txt">snet-aks · Azure CNI</span></div>
+  </div>
+  <div class="group" id="g-aks" style="left:442px; top:150px; width:778px; height:445px">
+    <div class="head pad"><img src="icons/az-aks.png"><span class="txt">AKS cluster · Free tier · control plane managed by Azure</span></div>
+  </div>
+  <div class="group" id="g-nodes" style="left:462px; top:190px; width:738px; height:390px">
+    <div class="head pad"><img src="icons/az-vmss.png"><span class="txt">System node pool · VM scale set Standard_B2s × 2 (scales 1–3)</span></div>
+  </div>
+  <div class="group" id="g-app" style="left:482px; top:225px; width:300px; height:340px">
+    <div class="head pad"><img src="icons/helm.png"><span class="txt">App · Helm chart</span></div>
+  </div>
+  <div class="group" id="g-addons" style="left:800px; top:225px; width:380px; height:340px">
+    <div class="head pad"><img src="icons/k8s.png"><span class="txt">Cluster add-ons</span></div>
+  </div>
+  <div class="group" id="g-mysql-subnet" style="left:422px; top:630px; width:818px; height:210px">
+    <div class="head pad"><img src="icons/az-subnet.png"><span class="txt">snet-mysql</span></div>
+  </div>
+  <div class="group" id="g-shared" style="left:1285px; top:72px; width:295px; height:790px">
+    <div class="head pad"><img src="icons/az-rg.png"><span class="txt">Shared services</span></div>
+  </div>
+
+  <!-- nodes: left/top = icon center -->
+  <div class="node" id="users" style="left:95px; top:370px"><div class="ic"><img src="icons/users.png"></div><div class="name">Users</div><div class="sub">Web browser</div></div>
+
+  <div class="node" id="agc" style="left:317px; top:370px"><div class="ic"><img src="icons/az-agw.png"></div><div class="name">App Gateway<br>for Containers</div><div class="sub">configured by<br>ALB Controller</div></div>
+
+  <div class="node" id="fe" style="left:632px; top:270px"><div class="ic pair"><img src="icons/nginx.png"><img src="icons/vue.png"></div><div class="name">frontend</div><div class="sub">nginx + Nuxt build</div></div>
+  <div class="node" id="be" style="left:632px; top:440px"><div class="ic"><img src="icons/spring.png"></div><div class="name">backend</div><div class="sub">Spring Boot · HPA 2–4 pods</div></div>
+
+  <div class="node" id="albc" style="left:1100px; top:270px"><div class="ic"><img src="icons/pod.png"></div><div class="name">ALB Controller</div><div class="sub">Application Gateway<br>for Containers</div></div>
+  <div class="node" id="secret" style="left:880px; top:440px"><div class="ic"><img src="icons/secret.png"></div><div class="name">K8s Secret</div><div class="sub">DB password, JWT</div></div>
+  <div class="node" id="eso" style="left:1100px; top:440px"><div class="ic"><img src="icons/pod.png"></div><div class="name">External Secrets</div><div class="sub">Operator</div></div>
+
+  <div class="node" id="mysql" style="left:632px; top:695px; width:230px; margin-left:-115px"><div class="ic"><img src="icons/az-mysql.png"></div><div class="name">MySQL Flexible Server</div><div class="sub">MySQL 8.0 · private access · TLS</div></div>
+
+  <div class="node" id="law" style="left:1432px; top:130px"><div class="ic"><img src="icons/az-law.png"></div><div class="name">Log Analytics</div><div class="sub">Container Insights</div></div>
+  <div class="node" id="mi" style="left:1432px; top:270px"><div class="ic"><img src="icons/az-mi.png"></div><div class="name">Managed identities</div><div class="sub">Workload Identity: backend,<br>ALB Controller</div></div>
+  <div class="node" id="kv" style="left:1432px; top:440px"><div class="ic"><img src="icons/az-kv.png"></div><div class="name">Key Vault (RBAC)</div><div class="sub">DB password, JWT secret</div></div>
+  <div class="node" id="acr" style="left:1432px; top:660px"><div class="ic"><img src="icons/az-acr.png"></div><div class="name">Container Registry</div><div class="sub">backend + frontend images</div></div>
+
+  <svg id="edges"></svg>
+</div>
+
+<script src="diagram.js"></script>
+<script>
+// Arrows: see diagram.js for the format.
+const EDGES = [
+  ['users', 'r', 'agc', 'l', 'HTTP :80 · request', { off: -9 }],
+  ['agc', 'l', 'users', 'r', 'response', { off: 9, below: true }],
+  ['agc', 'r', 'fe', 'l', '/', { midX: 505, at: 'last' }],
+  ['agc', 'r', 'be', 'l', '/api/*', { midX: 505, at: 'last' }],
+  ['be', 'b', 'mysql', 't', 'JDBC + TLS', { off: -10, side: 'left' }],
+  ['mysql', 't', 'be', 'b', 'query result', { off: 10 }],
+  ['eso', 'l', 'secret', 'r', 'writes'],
+  ['secret', 'l', 'be', 'r', 'env vars'],
+  ['kv', 'l', 'eso', 'r', 'sync (Workload Identity)'],
+  ['acr', 'l', 'g-nodes', 'b', 'pull (AcrPull)', { at: 'first' }],
+  ['g-aks', 'r', 'law', 'l', 'Container Insights', { fromY: 'to' }],
+  ['mi', 'l', 'albc', 'r', 'Workload Identity'],
+];
+drawEdges(EDGES);
+</script>
+</body>
+</html>

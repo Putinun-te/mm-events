@@ -11,7 +11,11 @@ const require = createRequire(join(here, '../../main_frontend/concert1/package.j
 const { chromium } = require('@playwright/test');
 
 // [source html, output png]
-const PAGES = [['html/aws.html', 'aws.png']];
+const PAGES = [
+  ['html/aws.html', 'aws.png'],
+  ['html/gcp.html', 'gcp.png'],
+  ['html/azure.html', 'azure.png'],
+];
 
 const browser = await chromium.launch();
 try {

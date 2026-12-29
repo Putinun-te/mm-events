@@ -2,7 +2,7 @@
 
 University team project, September–November 2025. This covers my work (commit author `Putinun-te`) on deployment and CI.
 
-**Evidence.** Hashes marked `dev:` are in the original team repo, [MorningMores/develop](https://github.com/MorningMores/develop); unmarked hashes are in this repo. The GitHub Actions run history and check results from 2025 no longer exist, so outcomes below come from commits and documents written at the time, not from run logs.
+**Evidence.** Hashes marked `dev:` are in the original team repo, which is private; access is available on request. Unmarked hashes are in this repo. The GitHub Actions run history and check results from 2025 no longer exist, so outcomes below come from commits and documents written at the time, not from run logs.
 
 ## Summary
 

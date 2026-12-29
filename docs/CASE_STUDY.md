@@ -38,6 +38,7 @@ The backend ran on Amazon EKS in November 2025, deployed with `kubectl` scripts.
   - Job labels did not match the runner's labels (`a676d10`).
   - The EC2 runner was registered to the organization, not the repository (`470dd11`).
   - The EC2 runner used Amazon Linux 2 with glibc 2.26, too old for the runner's Node 20 (`8eb8f58`, `bd873d4`).
+- **Likely cause, not confirmed:** The EKS nodes were `t4g.medium`, which are ARM, but the script written to fix the runners (`fix-eks-runners.sh`) required `kubernetes.io/arch: amd64` (both in `5167322`). Runners created by that script could not have been placed on those nodes. The other runner configs in that commit do not have this setting, and the script was deleted five minutes later (`247e163`), so there may have been other causes. No logs remain.
 - **Fix:** Switched to GitHub-hosted runners before an 11am presentation (`a938ea8`), simplified the labels (`a676d10`, `17e7657`), then replaced the EC2 runner with an Amazon Linux 2023 instance (`8eb8f58`).
 - **Result:** The new runner was recorded as active (`bd873d4`). I changed the runner configuration more than ten times that day, often before confirming the cause. In 2026 I moved all CI to GitHub-hosted runners (`40ef4da`).
 

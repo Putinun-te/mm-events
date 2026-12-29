@@ -15,9 +15,8 @@ containers, layered automated tests, CI/CD, Kubernetes and infrastructure as cod
   <img src="docs/screenshots/event-detail.jpg" alt="Event detail with date, venue, price, seats left and an OpenStreetMap map" width="32%">
 </p>
 
-> This repository is a cleaned copy of the team repository
-> [MorningMores/develop](https://github.com/MorningMores/develop). Commit history and
-> authorship are preserved; credentials, Terraform state, keys and build artifacts were
+> This is a cleaned copy of our team repository, `MorningMores/develop`, which is now
+> private. Commit history and authorship are preserved; credentials, Terraform state, keys and build artifacts were
 > removed from all history. There is no hosted demo: run it locally (see
 > [Getting started](#getting-started)).
 
@@ -207,7 +206,7 @@ infrastructure and remain in the git history and the `archive/*` tags.
 - **Course:** ITDS323 (DevOps), team project at ICT, Mahidol University; the commit
   history spans September 2025 onward and the license is dated 2025.
 - **Team:** built by the ITDS323 project team; the full contributor history is in the
-  original repository, [MorningMores/develop](https://github.com/MorningMores/develop).
+  original repository, `MorningMores/develop`. It is private, but I can give access on request.
 - **Repository layout:** `main_backend/` (Spring Boot API and its tests),
   `main_frontend/concert1/` (Nuxt app, unit, e2e and Cypress tests), `deploy/` (Terraform and
   Helm), `load-tests/` (k6), `docs/` (AWS design notes from the course), and the three
